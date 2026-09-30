@@ -1,0 +1,54 @@
+tools:
+  - type: function
+    function:
+      name: ExecuteCode
+      description: Execute Python code in the sandbox (session is per-conversation). You can install libraries using pip.
+      parameters:
+        type: object
+        properties:
+          code:
+            type: string
+            description: Python source code. Must print the desired outputs.
+        required: [code]
+
+  - type: function
+    function:
+      name: ExecuteShell
+      description: Execute a shell command inside the sandbox (/root working dir). You can install packages using apt.
+      parameters:
+        type: object
+        properties:
+          command:
+            type: string
+            description: Shell command to run. Use '&&' to chain with cd if needed.
+        required: [command]
+
+  # - type: "function"
+  #   function:
+  #     name: "search_api"
+  #     description: "调用SerpAPI作为搜索工具，用于网络搜索查询"
+  #     parameters:
+  #       type: "object"
+  #       properties:
+  #         query:
+  #           type: "string"
+  #           description: "搜索查询关键词或问题"
+  #         return_n:
+  #           type: "integer"
+  #           description: "返回结果数量，默认为10"
+  #           default: 10
+  #       required:
+  #         - "query"
+
+  # - type: "function"
+  #   function:
+  #     name: "link_reader_tool"
+  #     description: "调用firecrawl工具读取指定URL网页内容，返回markdown格式的网页内容"
+  #     parameters:
+  #       type: "object"
+  #       properties:
+  #         url:
+  #           type: "string"
+  #           description: "需要读取内容的网页URL地址"
+  #       required:
+  #         - "url"

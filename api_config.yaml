@@ -1,0 +1,98 @@
+# infer.py 使用的模型配置
+# 顶层 defaults 会与每个模型的条目合并。
+#
+# 每个模型条目的字段：
+#   azure_endpoint (str | list[str])   OpenAI 兼容 / AzureOpenAI 的 base_url；
+#                                      若给列表，infer.py 会随机负载均衡
+#   api_key (str)                      直接写入密钥（不推荐，建议用 api_key_env）
+#   api_key_env (str)                  从环境变量读取 API key，会覆盖 api_key
+#   api_model (str)                    实际调用的 model 名，若未设则用条目键名
+#   api_version (str)                  AzureOpenAI 的 api_version
+#   max_tokens (int)                   响应最大 token 数
+#   temperature (float)
+#   thinking_enabled (bool)            模型是否支持 reasoning / thinking 返回
+#   client_type ("openai" | "azure")   强制客户端类型；不指定时自动判断
+#   is_vllm (bool)                     vLLM 本地服务，走 OpenAI 客户端
+#   disable_proxy (bool)               关闭系统代理（本地服务调用时建议 true）
+#   client_timeout (int)               HTTP 超时（秒）
+#   supports_tools (bool)              是否开启 function calling（未指定默认按能力推断）
+#   supports_api_seed (bool)           是否支持在 request 里传 seed 实现多轮复现
+#   system_prompt (str)                附加到 system 的额外说明
+#
+# 所有 api_key 默认不写；请通过环境变量（api_key_env）或在本文件里补上。
+
+defaults:
+  api_version: "2024-03-01-preview"
+  temperature: 1.0
+
+models:
+  # ============ DeepSeek 官方 OpenAI 兼容 ============
+  # 推荐首选：公网可直接访问，export DEEPSEEK_API_KEY=sk-...
+  deepseek-reasoner:
+    azure_endpoint: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    client_type: openai
+    api_model: deepseek-reasoner
+    max_tokens: 32000
+    temperature: 1.0
+    thinking_enabled: true
+    supports_tools: true
+    supports_api_seed: false
+    disable_proxy: true
+    client_timeout: 300
+
+  deepseek-chat:
+    azure_endpoint: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    client_type: openai
+    api_model: deepseek-chat
+    max_tokens: 8192
+    temperature: 1.0
+    thinking_enabled: false
+    supports_tools: true
+    supports_api_seed: false
+    disable_proxy: true
+    client_timeout: 120
+
+  # ============ OpenAI 官方 ============
+  gpt-4o:
+    azure_endpoint: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    client_type: openai
+    api_model: gpt-4o
+    max_tokens: 16384
+    temperature: 1.0
+
+  gpt-4o-mini:
+    azure_endpoint: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    client_type: openai
+    api_model: gpt-4o-mini
+    max_tokens: 16384
+    temperature: 1.0
+
+  # ============ 本地 vLLM / OpenAI 兼容服务示例 ============
+  # 自建 vLLM：
+  #   vllm serve <model_path> --port 18901 --served-model-name qwen3-32b
+  # 然后把 azure_endpoint 换成你的机器地址
+  qwen3-32b-vllm:
+    azure_endpoint: http://127.0.0.1:18901/v1
+    api_key: EMPTY
+    api_model: qwen3-32b
+    max_tokens: 4096
+    is_vllm: true
+    use_plain_content: true
+    use_vllm_toolcall_format: false
+    disable_proxy: true
+    temperature: 0.7
+    thinking_enabled: false
+
+  # ============ Azure OpenAI 示例 ============
+  # 走 AzureOpenAI 客户端；api_key_env 指向你的 Azure Key
+  # azure-gpt-4o:
+  #   azure_endpoint: https://<your-resource>.openai.azure.com/
+  #   api_key_env: AZURE_OPENAI_API_KEY
+  #   api_version: 2024-03-01-preview
+  #   api_model: <your-deployment-name>
+  #   max_tokens: 16384
+  #   temperature: 1.0

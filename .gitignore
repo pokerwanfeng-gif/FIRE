@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments and local credentials
+.env
+.venv/
+venv/
+
+# Generated outputs
+infer_outputs/
+inference_results/
+outputs/
+*.log
+
+# Local manuscript (not part of the code release)
+02_ICML2026_FIRE_论文全文.pdf
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
